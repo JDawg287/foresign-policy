@@ -1,0 +1,50 @@
+name: Deploy Privacy Policy
+
+# Renders PRIVACY.md into a styled standalone page and publishes it to GitHub
+# Pages. This repo is public solely to host Foresign's privacy policy at a stable
+# URL for the Chrome Web Store; the extension source lives in a separate repo.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "PRIVACY.md"
+      - "template.html"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render privacy policy to a standalone page
+        run: |
+          mkdir -p _site
+          npx -y marked@16 < PRIVACY.md > _body.html
+          node -e "const fs=require('fs');const body=fs.readFileSync('_body.html','utf8');const tpl=fs.readFileSync('template.html','utf8');fs.writeFileSync('_site/index.html',tpl.replace('<!--CONTENT-->',body));"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
