@@ -1,6 +1,6 @@
 # Foresign — Privacy Policy
 
-_Last updated: 2026-06-10_
+_Last updated: 2026-06-15_
 
 Foresign is a browser extension that analyzes the smart contract behind a signing
 request and shows a plain-English risk summary **before** your wallet acts.
@@ -27,11 +27,12 @@ wallet balances, and does not read your browsing history.
 
 ## What Foresign sends, and to whom
 
-To analyze a contract, Foresign sends the **contract address, chain id, and
-calldata** of the pending request to:
+To analyze a contract, Foresign sends the **contract address and chain id** of the
+pending request to:
 
 - **Etherscan** (`api.etherscan.io`) and **Sourcify** (`sourcify.dev`) — to fetch
-  the contract's verified source code / ABI and deployment time.
+  the contract's verified source code / ABI and deployment time. The transaction
+  **calldata is analyzed locally and is not sent** to these services.
 - **Your chosen RPC provider** — **only if you configure an RPC URL** — Foresign
   sends the contract address to read its on-chain bytecode and `owner()`.
 
